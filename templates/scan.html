@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RAVEN | Network Scanner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="raven-dashboard scan-page">
+
+    <aside class="scan-sidebar">
+
+        <div class="scan-brand">
+            <div class="scan-brand-icon">R</div>
+            <div>
+                <h2>RAVEN</h2>
+                <span>SECURITY PLATFORM</span>
+            </div>
+        </div>
+
+        <div class="scan-sidebar-label">MAIN MENU</div>
+
+        <nav class="scan-navigation">
+            <a href="{{ url_for('dashboard') }}">▦ Dashboard</a>
+            <a href="{{ url_for('new_scan') }}" class="active">⌕ Network Scanner</a>
+            <a href="{{ url_for('scan_history') }}">◷ Scan History</a>
+        </nav>
+
+        <div class="scan-sidebar-bottom">
+            <div class="scan-online">
+                <span></span>
+                Scanner Interface
+            </div>
+
+            <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+        </div>
+
+    </aside>
+
+
+    <main class="scan-main">
+
+        <header class="scan-topbar">
+            <div>
+                <p>RAVEN / SECURITY TOOLS</p>
+                <h2>Network Scanner</h2>
+            </div>
+
+            <div class="scan-top-status">
+                <span></span> SYSTEM ONLINE
+            </div>
+        </header>
+
+
+        <section class="scan-content">
+
+            <div class="scan-welcome">
+                <div>
+                    <span class="scan-eyebrow">RECONNAISSANCE MODULE</span>
+
+                    <h1>Network Security Scan</h1>
+
+                    <p>
+                        Discover open ports, identify running services
+                        and review basic security observations.
+                    </p>
+                </div>
+
+                <div class="scan-welcome-icon">⌕</div>
+            </div>
+
+
+            <div class="scan-info-grid">
+
+                <div class="scan-info-card">
+                    <span class="scan-info-icon">⌕</span>
+                    <div>
+                        <small>SCAN ENGINE</small>
+                        <h3>Nmap</h3>
+                    </div>
+                </div>
+
+                <div class="scan-info-card">
+                    <span class="scan-info-icon">◎</span>
+                    <div>
+                        <small>SCAN TYPE</small>
+                        <h3>Service Detection</h3>
+                    </div>
+                </div>
+
+                <div class="scan-info-card">
+                    <span class="scan-info-icon">♧</span>
+                    <div>
+                        <small>SCAN SCOPE</small>
+                        <h3>Private Networks</h3>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <section class="scan-panel">
+
+                <div class="scan-panel-heading">
+                    <div>
+                        <span class="scan-eyebrow">NEW ASSESSMENT</span>
+                        <h2>Configure Your Scan</h2>
+                        <p>Enter an authorized target IP address.</p>
+                    </div>
+
+                    <span class="scan-panel-number">01</span>
+                </div>
+
+
+                <form method="POST"
+                      action="{{ url_for('new_scan') }}"
+                      class="scan-form">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label for="target">TARGET IP ADDRESS</label>
+
+                    <div class="scan-input-group">
+                        <span>◎</span>
+
+                        <input
+                            type="text"
+                            id="target"
+                            name="target"
+                            placeholder="Example: 127.0.0.1"
+                            value="{{ request.form.get('target', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <p class="scan-input-help">
+                        Supported targets: localhost and private IPv4 addresses.
+                    </p>
+
+                    <button type="submit" class="scan-submit-button">
+                        <span>⌕</span> Start Network Scan
+                    </button>
+
+                </form>
+
+                {% if error %}
+                    <div class="scan-error">
+                        <strong>Scan Error</strong>
+                        <p>{{ error }}</p>
+                    </div>
+                {% endif %}
+
+            </section>
+
+
+            {% if scan %}
+
+            <section class="scan-results-section">
+
+                <div class="scan-results-heading">
+                    <div>
+                        <span class="scan-eyebrow">ASSESSMENT REPORT</span>
+                        <h2>Scan Results</h2>
+                    </div>
+
+                    <span class="scan-completed">
+                        <span></span> COMPLETED
+                    </span>
+                </div>
+                <div class="vulnerability-action">
+
+                    <div>
+                        <h3>Vulnerability Intelligence</h3>
+
+                        <p>
+                            Analyze detected products and versions
+                            against known CVE records.
+                        </p>
+                    </div>
+
+                    <a href="{{ url_for('scan_vulnerabilities', scan_id=scan.id) }}"
+                    class="vulnerability-btn">
+
+                        Analyze Vulnerabilities →
+
+                    </a>
+
+                </div>
+
+                <div class="scan-summary-grid">
+
+                    <div class="scan-summary-card">
+                        <small>TARGET ADDRESS</small>
+                        <h3>{{ scan.target }}</h3>
+                    </div>
+
+                    <div class="scan-summary-card">
+                        <small>OPEN PORTS</small>
+                        <h3>{{ scan.open_ports_count }}</h3>
+                    </div>
+
+                    <div class="scan-summary-card">
+                        <small>SCAN STATUS</small>
+                        <h3 class="scan-success-text">
+                            {{ scan.status }}
+                        </h3>
+                    </div>
+
+                </div>
+
+
+                <div class="scan-panel">
+
+                    <div class="scan-panel-heading">
+                        <div>
+                            <h2>Open Ports & Services</h2>
+                            <p>Detected services on the target system.</p>
+                        </div>
+                    </div>
+
+                    {% if scan_results %}
+
+                    <div class="scan-table-wrapper">
+                        <table class="scan-table">
+                            <thead>
+                                <tr>
+                                    <th>PORT</th>
+                                    <th>PROTOCOL</th>
+                                    <th>SERVICE</th>
+                                    <th>PRODUCT</th>
+                                    <th>VERSION</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in scan_results %}
+                                <tr>
+                                    <td>
+                                        <span class="port-badge">
+                                            {{ item.port }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ item.protocol|upper }}</td>
+                                    <td>{{ item.service }}</td>
+                                    <td>{{ item.product }}</td>
+                                    <td>{{ item.version }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% else %}
+
+                    <div class="scan-empty">
+                        No open ports were detected.
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="scan-panel">
+
+                    <div class="scan-panel-heading">
+                        <div>
+                            <h2>Security Observations</h2>
+                            <p>Preliminary checks based on detected services.</p>
+                        </div>
+                    </div>
+
+                    {% if observations %}
+
+                        {% for item in observations %}
+
+                        <div class="scan-observation">
+                            <div class="observation-icon">!</div>
+
+                            <div>
+                                <h3>
+                                    {{ item.service }} — Port {{ item.port }}
+                                </h3>
+
+                                <p>{{ item.message }}</p>
+                            </div>
+                        </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="scan-empty">
+                            No observations from the current basic checks.
+                        </div>
+
+                    {% endif %}
+
+                    <p class="scan-disclaimer">
+                        These are preliminary security observations,
+                        not confirmed vulnerabilities.
+                    </p>
+
+                </div>
+
+            </section>
+
+            {% endif %}
+
+
+            <footer class="scan-footer">
+                RAVEN SECURITY PLATFORM
+                <span>Network Reconnaissance Module</span>
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

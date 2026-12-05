@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RAVEN | Scan History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="raven-dashboard history-page">
+
+    <aside class="history-sidebar">
+
+        <div class="history-brand">
+            <div class="history-brand-icon">R</div>
+            <div>
+                <h2>RAVEN</h2>
+                <span>SECURITY PLATFORM</span>
+            </div>
+        </div>
+
+        <div class="history-sidebar-label">MAIN MENU</div>
+
+        <nav class="history-navigation">
+            <a href="{{ url_for('dashboard') }}">▦ Dashboard</a>
+            <a href="{{ url_for('new_scan') }}">⌕ Network Scanner</a>
+            <a href="{{ url_for('scan_history') }}" class="active">
+                ◷ Scan History
+            </a>
+        </nav>
+
+        <div class="history-sidebar-bottom">
+
+            <div class="history-online">
+                <span></span> SYSTEM ONLINE
+            </div>
+
+            <a href="{{ url_for('dashboard') }}">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <main class="history-main">
+
+        <header class="history-topbar">
+
+            <div>
+                <p>RAVEN / SECURITY ACTIVITY</p>
+                <h2>Scan History</h2>
+            </div>
+
+            <div class="history-top-status">
+                <span></span> SYSTEM ONLINE
+            </div>
+
+        </header>
+
+
+        <section class="history-content">
+
+            <div class="history-welcome">
+
+                <div>
+                    <span class="history-eyebrow">
+                        RECONNAISSANCE RECORDS
+                    </span>
+
+                    <h1>Scan History</h1>
+
+                    <p>
+                        Review your previous network scans, detected
+                        open ports and service information.
+                    </p>
+                </div>
+
+                <div class="history-welcome-icon">◷</div>
+
+            </div>
+
+
+            <div class="history-section-heading">
+
+                <div>
+                    <h2>Scan Overview</h2>
+                    <p>Your recorded network scanning activity</p>
+                </div>
+
+                <a href="{{ url_for('new_scan') }}"
+                   class="history-primary-button">
+                    + New Scan
+                </a>
+
+            </div>
+
+
+            <div class="history-stats-grid">
+
+                <div class="history-stat-card">
+                    <div class="history-stat-top">
+                        <span>Total Scans</span>
+                        <span class="history-stat-icon">⌕</span>
+                    </div>
+
+                    <h2>{{ scans|length }}</h2>
+                    <p>Scans recorded in your account</p>
+                </div>
+
+
+                <div class="history-stat-card">
+                    <div class="history-stat-top">
+                        <span>Completed Scans</span>
+                        <span class="history-stat-icon green">✓</span>
+                    </div>
+
+                    <h2>
+                        {{ scans|selectattr('status', 'equalto', 'Completed')|list|length }}
+                    </h2>
+
+                    <p>Successfully completed scans</p>
+                </div>
+
+
+                <div class="history-stat-card">
+                    <div class="history-stat-top">
+                        <span>Open Ports Detected</span>
+                        <span class="history-stat-icon orange">◎</span>
+                    </div>
+
+                    <h2>
+                        {{ scans|sum(attribute='open_ports_count') }}
+                    </h2>
+
+                    <p>Total open-port entries across scans</p>
+                </div>
+
+            </div>
+
+
+            <section class="history-panel">
+
+                <div class="history-panel-heading">
+
+                    <div>
+                        <h2>Previous Scan Records</h2>
+                        <p>Details of your network assessments</p>
+                    </div>
+
+                    <span class="history-record-count">
+                        {{ scans|length }} RECORDS
+                    </span>
+
+                </div>
+
+
+                {% if scans %}
+
+                <div class="history-table-wrapper">
+
+                    <table class="history-table">
+
+                        <thead>
+                            <tr>
+                                <th>SCAN ID</th>
+                                <th>TARGET ADDRESS</th>
+                                <th>STATUS</th>
+                                <th>OPEN PORTS</th>
+                                <th>DATE & TIME</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in scans %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="history-id">
+                                        #{{ item.id }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="history-target">
+                                        {{ item.target }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if item.status == "Completed" %}
+                                        <span class="history-status completed">
+                                            <span></span> Completed
+                                        </span>
+                                    {% else %}
+                                        <span class="history-status other">
+                                            {{ item.status }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="history-port-count">
+                                        {{ item.open_ports_count }}
+                                    </span>
+                                </td>
+
+                                <td class="history-date">
+                                    {{ item.created_at.strftime('%d %b %Y, %H:%M') }}
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="history-empty-state">
+
+                    <div class="history-empty-icon">◷</div>
+
+                    <h3>No Scan Records Yet</h3>
+
+                    <p>
+                        You haven't performed a network scan.
+                        Start your first scan to see your results here.
+                    </p>
+
+                    <a href="{{ url_for('new_scan') }}"
+                       class="history-primary-button">
+                        Start Your First Scan
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </section>
+
+
+            <div class="history-bottom-actions">
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="history-secondary-button">
+                    ← Dashboard
+                </a>
+
+                <a href="{{ url_for('new_scan') }}"
+                   class="history-primary-button">
+                    + Start New Scan
+                </a>
+
+            </div>
+
+
+            <footer class="history-footer">
+                RAVEN SECURITY PLATFORM
+                <span>Scan History Module</span>
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

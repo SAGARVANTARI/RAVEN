@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RAVEN | Vulnerability Intelligence</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        .vulnerability-page {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .vulnerability-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .vulnerability-header h1 {
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .vulnerability-header p {
+            color: #94a3b8;
+        }
+
+        .vulnerability-card {
+            background: #111827;
+            border: 1px solid #263449;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .vulnerability-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #111827;
+            border: 1px solid #263449;
+            padding: 22px;
+            border-radius: 14px;
+        }
+
+        .stat-card h3 {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .stat-card p {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .severity {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .critical {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .high {
+            background: #9a3412;
+            color: #fed7aa;
+        }
+
+        .medium {
+            background: #854d0e;
+            color: #fef08a;
+        }
+
+        .low {
+            background: #166534;
+            color: #bbf7d0;
+        }
+
+        .unknown {
+            background: #374151;
+            color: #d1d5db;
+        }
+
+        .vulnerability-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .vulnerability-table th,
+        .vulnerability-table td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid #263449;
+            color: #d1d5db;
+        }
+
+        .vulnerability-table th {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .vulnerability-table a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        .vulnerability-table a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="vulnerability-page">
+
+        <div class="vulnerability-header">
+
+            <div>
+
+                <h1>Vulnerability Intelligence</h1>
+
+                <p>
+                    CVE analysis for target:
+                    <strong>{{ scan.target }}</strong>
+                </p>
+
+            </div>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="back-btn">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+
+        {% if error %}
+
+            <div class="error-message">
+                {{ error }}
+            </div>
+
+        {% endif %}
+
+
+        <div class="vulnerability-stats">
+
+            <div class="stat-card">
+
+                <h3>Total Findings</h3>
+
+                <p>{{ findings|length }}</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <h3>Critical</h3>
+
+                <p>
+                    {{ findings|selectattr("severity", "equalto", "CRITICAL")|list|length }}
+                </p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <h3>High</h3>
+
+                <p>
+                    {{ findings|selectattr("severity", "equalto", "HIGH")|list|length }}
+                </p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <h3>Medium</h3>
+
+                <p>
+                    {{ findings|selectattr("severity", "equalto", "MEDIUM")|list|length }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="vulnerability-card">
+
+            <h2>Detected CVEs</h2>
+
+            <div class="table-container">
+
+                <table class="vulnerability-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>CVE ID</th>
+
+                            <th>Product</th>
+
+                            <th>Version</th>
+
+                            <th>Port</th>
+
+                            <th>CVSS</th>
+
+                            <th>Severity</th>
+
+                            <th>Reference</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for finding in findings %}
+
+                            <tr>
+
+                                <td>
+                                    {{ finding.cve_id }}
+                                </td>
+
+                                <td>
+                                    {{ finding.product }}
+                                </td>
+
+                                <td>
+                                    {{ finding.version }}
+                                </td>
+
+                                <td>
+                                    {{ finding.port }}
+                                </td>
+
+                                <td>
+                                    {{ finding.cvss_score if finding.cvss_score is not none else "N/A" }}
+                                </td>
+
+                                <td>
+
+                                    <span class="severity {{ finding.severity|lower }}">
+
+                                        {{ finding.severity }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <a href="{{ finding.source_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+
+                                        NVD
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% if not findings %}
+
+                <div class="empty-message">
+
+                    <h3>No vulnerability findings available</h3>
+
+                    <p>
+                        No CVE records were returned for the detected products,
+                        or the products could not be identified.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="vulnerability-card">
+
+            <p style="color: #94a3b8;">
+
+                <strong>Disclaimer:</strong>
+
+                CVE matches are potential vulnerabilities based on
+                product information. They do not confirm that the
+                target is vulnerable. Verify the affected version
+                range and patch status before reporting a confirmed
+                vulnerability.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RAVEN | User Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="raven-dashboard">
+
+    <aside class="raven-sidebar">
+
+        <div class="raven-brand">
+            <div class="brand-icon">R</div>
+            <div>
+                <h2>RAVEN</h2>
+                <span>SECURITY PLATFORM</span>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="#new-scan" class="nav-link">
+                <span>⌕</span> New Scan
+            </a>
+
+            <a href="#scan-history" class="nav-link">
+                <span>◷</span> Scan History
+            </a>
+
+            <a href="#vulnerabilities" class="nav-link">
+                <span>⚠</span> Vulnerabilities
+            </a>
+
+        </nav>
+
+        <div class="sidebar-label">ACCOUNT</div>
+
+        <nav class="sidebar-nav">
+            <a href="#profile" class="nav-link">
+                <span>◉</span> My Profile
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user">
+
+                <div class="user-avatar">
+                    {{ current_user.username[0]|upper }}
+                </div>
+
+                <div class="sidebar-user-info">
+                    <strong>{{ current_user.username }}</strong>
+                    <span>Standard User</span>
+                </div>
+
+            </div>
+
+            <form action="{{ url_for('logout') }}" method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="logout-button">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <main class="raven-main">
+
+        <header class="dashboard-topbar">
+
+            <div>
+                <p class="topbar-label">RAVEN / USER PANEL</p>
+                <h2>Security Dashboard</h2>
+            </div>
+
+            <div class="topbar-right">
+
+                <span class="system-status">
+                    <span></span> System Online
+                </span>
+
+                <div class="topbar-avatar">
+                    {{ current_user.username[0]|upper }}
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <section class="dashboard-content">
+
+            <div class="welcome-banner">
+
+                <div>
+
+                    <p class="section-eyebrow">USER WORKSPACE</p>
+
+                    <h1>
+                        Welcome back, {{ current_user.username }}!
+                    </h1>
+
+                    <p>
+                        Monitor your security scans and review your
+                        security activity.
+                    </p>
+
+                </div>
+
+                <div class="welcome-decoration">R</div>
+
+            </div>
+
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Overview</h2>
+                    <p>Your security activity at a glance</p>
+                </div>
+
+            </div>
+
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span>Total Scans</span>
+                        <div class="stat-icon blue">⌕</div>
+                    </div>
+
+                    <h2>0</h2>
+                    <p>No scans recorded yet</p>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span>Completed Scans</span>
+                        <div class="stat-icon green">✓</div>
+                    </div>
+
+                    <h2>0</h2>
+                    <p>Completed successfully</p>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span>Vulnerabilities</span>
+                        <div class="stat-icon orange">⚠</div>
+                    </div>
+
+                    <h2>0</h2>
+                    <p>Findings will appear here</p>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span>Account Status</span>
+                        <div class="stat-icon green">◉</div>
+                    </div>
+
+                    <h2 class="status-text">Active</h2>
+                    <p>Your account is operational</p>
+
+                </div>
+
+            </div>
+
+
+            <div class="content-grid">
+
+                <section class="panel" id="new-scan">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Start a Security Scan</h3>
+                            <p>
+                                Discover exposed services and potential
+                                security weaknesses.
+                            </p>
+                        </div>
+
+                        <span class="panel-icon">⌕</span>
+
+                    </div>
+
+
+                    <div class="scan-placeholder">
+
+                        <div class="scan-circle">⌕</div>
+
+                        <h3>Network Scanning</h3>
+
+                        <p>
+                            Scan functionality will be available in Phase 3.
+                        </p>
+
+                        <a href="{{ url_for('new_scan') }}" class="primary-button">
+                            Start New Scan
+                        </a>
+
+                    </div>
+
+                </section>
+
+
+                <section class="panel" id="profile">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Account Information</h3>
+                            <p>Your registered account details</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="account-details">
+
+                        <div>
+                            <span>Username</span>
+                            <strong>{{ current_user.username }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Email Address</span>
+                            <strong>{{ current_user.email }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Account Type</span>
+                            <strong>Standard User</strong>
+                        </div>
+
+                        <div>
+                            <span>Account Status</span>
+                            <strong class="active-text">Active</strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <section class="panel history-panel" id="scan-history">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h3>Recent Scan Activity</h3>
+                        <p>Your latest security scan records</p>
+                    </div>
+
+                    <a href="{{ url_for('scan_history') }}" class="coming-soon-label">
+                        View All Scans
+                    </a>
+                </div>
+
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">◷</div>
+
+                     <h3>View Your Scan History</h3>
+
+                    <p>
+                        Access your previous network scans and review
+                        detected open ports and services.
+                    </p>
+
+                    <a href="{{ url_for('scan_history') }}" class="primary-button">
+                         Open Scan History
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <section class="panel history-panel" id="vulnerabilities">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h3>Vulnerability Overview</h3>
+                        <p>Security findings identified during your scans</p>
+                    </div>
+
+                </div>
+
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">⚠</div>
+
+                    <h3>No vulnerabilities reported</h3>
+
+                    <p>
+                        Vulnerability results will appear here when
+                        scanning is implemented.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <footer class="dashboard-footer">
+                RAVEN Security Platform · User Workspace
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

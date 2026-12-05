@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAVEN | Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="raven-dashboard">
+
+    <aside class="raven-sidebar">
+        <div class="raven-brand">
+            <div class="brand-icon">R</div>
+            <div>
+                <h2>RAVEN</h2>
+                <span>SECURITY PLATFORM</span>
+            </div>
+        </div>
+
+        <div class="sidebar-label">ADMINISTRATION</div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link active">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="#users" class="nav-link">
+                <span>♙</span> Manage Users
+            </a>
+            <a href="#monitoring" class="nav-link">
+                <span>⌕</span> Scan Monitoring
+            </a>
+            <a href="#reports" class="nav-link">
+                <span>⚠</span> Vulnerability Reports
+            </a>
+            <a href="#activity" class="nav-link">
+                <span>◷</span> Activity Logs
+            </a>
+        </nav>
+
+        <div class="sidebar-label">SYSTEM</div>
+
+        <nav class="sidebar-nav">
+            <a href="#system-info" class="nav-link">
+                <span>⚙</span> System Information
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <div class="user-avatar admin-avatar">A</div>
+                <div class="sidebar-user-info">
+                    <strong>{{ current_user.username }}</strong>
+                    <span>Administrator</span>
+                </div>
+            </div>
+
+            <form action="{{ url_for('admin_logout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="logout-button">↪ Logout</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="raven-main">
+
+        <header class="dashboard-topbar">
+            <div>
+                <p class="topbar-label">RAVEN / ADMIN PANEL</p>
+                <h2>Administration Dashboard</h2>
+            </div>
+            <div class="topbar-right">
+                <span class="system-status"><span></span> System Online</span>
+                <div class="topbar-avatar admin-avatar">A</div>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-banner admin-banner">
+                <div>
+                    <p class="section-eyebrow">SYSTEM ADMINISTRATION</p>
+                    <h1>Welcome, Administrator!</h1>
+                    <p>Manage users, monitor system activity and oversee security operations.</p>
+                </div>
+                <div class="welcome-decoration">A</div>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>System Overview</h2>
+                    <p>Current platform statistics</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Users</span>
+                        <div class="stat-icon blue">♙</div>
+                    </div>
+                    <h2>{{ total_users }}</h2>
+                    <p>Registered standard users</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Scans</span>
+                        <div class="stat-icon green">⌕</div>
+                    </div>
+                    <h2>0</h2>
+                    <p>Scan records will appear here</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Vulnerabilities</span>
+                        <div class="stat-icon orange">⚠</div>
+                    </div>
+                    <h2>0</h2>
+                    <p>Findings will appear here</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>System Status</span>
+                        <div class="stat-icon green">◉</div>
+                    </div>
+                    <h2 class="status-text">Online</h2>
+                    <p>RAVEN is operational</p>
+                </div>
+            </div>
+
+            <section class="panel users-panel" id="users">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Registered Users</h3>
+                        <p>View standard user accounts registered on RAVEN</p>
+                    </div>
+                    <span class="count-label">{{ total_users }} USERS</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="raven-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>USERNAME</th>
+                                <th>EMAIL ADDRESS</th>
+                                <th>ACCOUNT TYPE</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>#{{ user.id }}</td>
+                                <td>
+                                    <div class="table-user">
+                                        <div class="table-avatar">
+                                            {{ user.username[0]|upper }}
+                                        </div>
+                                        {{ user.username }}
+                                    </div>
+                                </td>
+                                <td>{{ user.email }}</td>
+                                <td>Standard User</td>
+                                <td><span class="table-status">Active</span></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="table-empty">
+                                    No registered users found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="content-grid">
+
+                <section class="panel" id="monitoring">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Scan Monitoring</h3>
+                            <p>Monitor user scanning activity</p>
+                        </div>
+                        <span class="panel-icon">⌕</span>
+                    </div>
+                    <div class="empty-state compact-empty">
+                        <div class="empty-icon">⌕</div>
+                        <h3>No scans available</h3>
+                        <p>Scan monitoring will be connected in Phase 3.</p>
+                    </div>
+                </section>
+
+                <section class="panel" id="reports">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Vulnerability Reports</h3>
+                            <p>Overview of detected security issues</p>
+                        </div>
+                        <span class="panel-icon">⚠</span>
+                    </div>
+                    <div class="empty-state compact-empty">
+                        <div class="empty-icon">⚠</div>
+                        <h3>No reports available</h3>
+                        <p>Reports will appear after scanning is implemented.</p>
+                    </div>
+                </section>
+
+            </div>
+
+            <section class="panel history-panel" id="activity">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent System Activity</h3>
+                        <p>Platform activity monitoring</p>
+                    </div>
+                    <span class="coming-soon-label">PHASE 3</span>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-icon">◷</div>
+                    <h3>No activity records yet</h3>
+                    <p>System activity logs will be available in a future phase.</p>
+                </div>
+            </section>
+
+            <section class="panel history-panel" id="system-info">
+                <div class="panel-heading">
+                    <div>
+                        <h3>System Information</h3>
+                        <p>RAVEN platform details</p>
+                    </div>
+                </div>
+                <div class="account-details system-details">
+                    <div>
+                        <span>Application</span>
+                        <strong>RAVEN</strong>
+                    </div>
+                    <div>
+                        <span>Backend</span>
+                        <strong>Python / Flask</strong>
+                    </div>
+                    <div>
+                        <span>Database</span>
+                        <strong>SQLite</strong>
+                    </div>
+                    <div>
+                        <span>Access Level</span>
+                        <strong class="active-text">Administrator</strong>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                RAVEN Security Platform · Administration Workspace
+            </footer>
+
+        </section>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RAVEN | User Login</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="auth-logo">RAVEN</div>
+
+        <p class="auth-subtitle">
+            CYBERSECURITY ASSESSMENT PLATFORM
+        </p>
+
+        <h2>User Login</h2>
+
+        <p class="auth-description">
+            Sign in to access your security dashboard.
+        </p>
+
+        <!-- Display Flask flash messages -->
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="auth-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- User Login Form -->
+        <form method="POST" action="{{ url_for('login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="username">Username</label>
+
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter your username"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit">
+                Login to RAVEN →
+            </button>
+
+        </form>
+
+        <!-- Registration Link -->
+        <div class="auth-footer">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Register</a>
+        </div>
+
+        <!-- Back to Home Link -->
+        <div class="auth-footer">
+            <a href="{{ url_for('index') }}">
+                ← Back to Home
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
